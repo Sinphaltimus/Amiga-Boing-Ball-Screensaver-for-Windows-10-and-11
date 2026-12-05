@@ -10,6 +10,14 @@ This file documents the changes relative to the original **v2.3** by Sinphaltimu
 
 ---
 
+## Unreleased (cosmetic)
+- New application icon: a rendered red/white checkered Amiga Boing Ball, used for the
+  `.scr` and shown in the settings dialog (title bar and header).
+- Settings dialog refreshed: a header with icon and title, consistent column alignment,
+  and the grid-across-monitors options grouped with the multi-monitor modes.
+
+---
+
 ## 0. v2.5 — visual options, per-monitor grids, and physics
 
 v2.5 builds on v2.4.2 with a large set of optional visual features (all toggleable in

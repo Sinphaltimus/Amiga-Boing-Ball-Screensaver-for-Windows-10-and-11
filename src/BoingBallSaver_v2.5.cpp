@@ -1113,11 +1113,17 @@ static void LaunchTest(HWND hDlg) {
 
 static INT_PTR CALLBACK ConfigDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM) {
     switch (msg) {
-    case WM_INITDIALOG:
+    case WM_INITDIALOG: {
+        HICON hIc = LoadIconW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(IDI_APPICON));
+        if (hIc) {
+            SendMessageW(hDlg, WM_SETICON, ICON_SMALL, (LPARAM)hIc);
+            SendMessageW(hDlg, WM_SETICON, ICON_BIG,   (LPARAM)hIc);
+        }
         LoadSettingsFromRegistry();
         DlgLoadControls(hDlg);
         SetupTooltips(hDlg);
         return TRUE;
+    }
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
         case IDC_BGCOLOR: {

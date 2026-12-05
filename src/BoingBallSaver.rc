@@ -8,69 +8,76 @@ BOINGW WAVE "BoingBallW.wav"
 
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "BoingBallSaver.manifest"
 
-IDD_CONFIG DIALOGEX 0, 0, 520, 282
+IDD_CONFIG DIALOGEX 0, 0, 524, 322
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_CAPTION | WS_SYSMENU
 CAPTION "BoingBallSaver Settings"
 FONT 9, "Segoe UI"
 BEGIN
+    // ---- Header ----
+    ICON     IDI_APPICON, IDC_STATIC, 12, 11, 20, 20
+    LTEXT    "BoingBallSaver", IDC_STATIC, 42, 10, 240, 11
+    LTEXT    "Amiga Boing Ball - screen saver settings", IDC_STATIC, 42, 23, 340, 9
+    CONTROL  "", IDC_STATIC, "Static", SS_ETCHEDHORZ, 6, 38, 512, 1
+
     // ---- Ball ----
-    GROUPBOX "Ball", 0, 6, 6, 164, 152
-    LTEXT    "Resolution:", IDC_LBL_BALLRES,  14, 21, 60, 9
-    COMBOBOX IDC_BALLRES,   78, 18, 84, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT    "Ball size:",  IDC_LBL_BALLSIZE, 14, 39, 60, 9
-    COMBOBOX IDC_BALLSIZE,  78, 36, 84, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT    "Ball count:", IDC_LBL_BALLCOUNT,14, 57, 60, 9
-    COMBOBOX IDC_BALLCOUNT, 78, 54, 84, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    CONTROL  "Ball lighting",            IDC_BALLLIGHTING, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 74,  150, 10
-    CONTROL  "Authentic tilt (20 deg)",  IDC_AUTHTILT,     "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 88,  150, 10
-    CONTROL  "Squash && stretch on impact", IDC_SQUASH,    "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 102, 150, 10
-    CONTROL  "Anisotropic filtering",    IDC_ANISO,        "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 116, 150, 10
-    CONTROL  "Random ball directions",   IDC_RANDOMDIR,    "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 130, 150, 10
+    GROUPBOX "Ball", IDC_STATIC, 6, 46, 160, 156
+    LTEXT    "Resolution:",  IDC_LBL_BALLRES,   14, 62, 58, 9
+    COMBOBOX IDC_BALLRES,    76, 60, 82, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Ball size:",   IDC_LBL_BALLSIZE,  14, 80, 58, 9
+    COMBOBOX IDC_BALLSIZE,   76, 78, 82, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Ball count:",  IDC_LBL_BALLCOUNT, 14, 98, 58, 9
+    COMBOBOX IDC_BALLCOUNT,  76, 96, 82, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    CONTROL  "Ball lighting",               IDC_BALLLIGHTING, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 118, 146, 10
+    CONTROL  "Authentic tilt (20 deg)",     IDC_AUTHTILT,     "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 132, 146, 10
+    CONTROL  "Squash && stretch on impact", IDC_SQUASH,       "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 146, 146, 10
+    CONTROL  "Anisotropic filtering",       IDC_ANISO,        "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 160, 146, 10
+    CONTROL  "Random ball directions",      IDC_RANDOMDIR,    "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 174, 146, 10
 
     // ---- Background ----
-    GROUPBOX "Background", 0, 6, 164, 164, 86
-    LTEXT    "Type:",  IDC_LBL_BGTYPE,     14, 179, 40, 9
-    COMBOBOX IDC_BGTYPE,     58, 176, 104, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT    "Theme:", IDC_LBL_COLORTHEME, 14, 197, 40, 9
-    COMBOBOX IDC_COLORTHEME, 58, 194, 104, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    PUSHBUTTON "Background color...", IDC_BGCOLOR, 14, 214, 148, 14, WS_TABSTOP
-    CONTROL  "Back wall grid", IDC_BACKWALLGRID, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 234, 150, 10
+    GROUPBOX "Background", IDC_STATIC, 6, 208, 160, 86
+    LTEXT    "Type:",  IDC_LBL_BGTYPE,     14, 224, 36, 9
+    COMBOBOX IDC_BGTYPE,     52, 222, 106, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Theme:", IDC_LBL_COLORTHEME, 14, 242, 36, 9
+    COMBOBOX IDC_COLORTHEME, 52, 240, 106, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON "Background color...", IDC_BGCOLOR, 14, 260, 144, 14, WS_TABSTOP
+    CONTROL  "Back wall grid", IDC_BACKWALLGRID, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 14, 280, 146, 10
 
     // ---- Effects ----
-    GROUPBOX "Effects", 0, 176, 6, 164, 196
-    CONTROL  "Floor shadow",          IDC_FLOORSHADOW, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 20,  150, 10
-    CONTROL  "Wall shadow",           IDC_WALLSHADOW,  "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 34,  150, 10
-    CONTROL  "Floor grid",            IDC_GRID,        "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 48,  150, 10
-    CONTROL  "Floor reflection",      IDC_REFLECTION,  "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 62,  150, 10
-    CONTROL  "Motion trail",          IDC_MOTIONTRAIL, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 76,  150, 10
-    CONTROL  "Scanlines (CRT)",       IDC_SCANLINES,   "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 90,  150, 10
-    CONTROL  "Digital clock",         IDC_SHOWCLOCK,   "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 104, 150, 10
-    CONTROL  "Sound",                 IDC_SOUND,       "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 118, 150, 10
-    CONTROL  "Exit on mouse movement",IDC_EXITMOUSE,   "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 132, 150, 10
-    CONTROL  "Grid on all monitors",  IDC_GRIDALL,     "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 146, 150, 10
-    CONTROL  "Per-monitor grid",      IDC_GRIDPERMON,  "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 160, 150, 10
-    LTEXT    "Shadow opacity:", IDC_LBL_SHADOW, 184, 179, 68, 9
-    COMBOBOX IDC_SHADOWOPACITY, 256, 176, 78, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX "Effects", IDC_STATIC, 176, 46, 160, 172
+    CONTROL  "Floor shadow",           IDC_FLOORSHADOW, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 62,  144, 10
+    CONTROL  "Wall shadow",            IDC_WALLSHADOW,  "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 76,  144, 10
+    CONTROL  "Floor grid",             IDC_GRID,        "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 90,  144, 10
+    CONTROL  "Floor reflection",       IDC_REFLECTION,  "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 104, 144, 10
+    CONTROL  "Motion trail",           IDC_MOTIONTRAIL, "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 118, 144, 10
+    CONTROL  "Scanlines (CRT)",        IDC_SCANLINES,   "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 132, 144, 10
+    CONTROL  "Digital clock",          IDC_SHOWCLOCK,   "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 146, 144, 10
+    CONTROL  "Sound",                  IDC_SOUND,       "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 160, 144, 10
+    CONTROL  "Exit on mouse movement", IDC_EXITMOUSE,   "Button", BS_AUTOCHECKBOX | WS_TABSTOP, 184, 174, 144, 10
+    LTEXT    "Shadow opacity:", IDC_LBL_SHADOW, 184, 196, 66, 9
+    COMBOBOX IDC_SHADOWOPACITY,  252, 194, 78, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 
     // ---- Multi-monitor ----
-    GROUPBOX "Multi-monitor mode", 0, 346, 6, 168, 78
-    CONTROL  "Single (primary only)",  IDC_MONITOR_SINGLE,     "Button", BS_AUTORADIOBUTTON | WS_TABSTOP | WS_GROUP, 354, 20, 150, 10
-    CONTROL  "Extended (independent)", IDC_MONITOR_EXTENDED,   "Button", BS_AUTORADIOBUTTON | WS_TABSTOP,            354, 34, 150, 10
-    CONTROL  "Replicated (in sync)",   IDC_MONITOR_REPLICATED, "Button", BS_AUTORADIOBUTTON | WS_TABSTOP,            354, 48, 150, 10
-    CONTROL  "Unified (span screens)", IDC_MONITOR_UNIFIED,    "Button", BS_AUTORADIOBUTTON | WS_TABSTOP,            354, 62, 150, 10
+    GROUPBOX "Multi-monitor", IDC_STATIC, 342, 46, 176, 128
+    CONTROL  "Single (primary only)",  IDC_MONITOR_SINGLE,     "Button", BS_AUTORADIOBUTTON | WS_TABSTOP | WS_GROUP, 350, 62,  160, 10
+    CONTROL  "Extended (independent)", IDC_MONITOR_EXTENDED,   "Button", BS_AUTORADIOBUTTON | WS_TABSTOP,            350, 76,  160, 10
+    CONTROL  "Replicated (in sync)",   IDC_MONITOR_REPLICATED, "Button", BS_AUTORADIOBUTTON | WS_TABSTOP,            350, 90,  160, 10
+    CONTROL  "Unified (span screens)", IDC_MONITOR_UNIFIED,    "Button", BS_AUTORADIOBUTTON | WS_TABSTOP,            350, 104, 160, 10
+    CONTROL  "", IDC_STATIC, "Static", SS_ETCHEDHORZ, 350, 120, 160, 1
+    CONTROL  "Grid on all monitors",   IDC_GRIDALL,     "Button", BS_AUTOCHECKBOX | WS_TABSTOP | WS_GROUP, 350, 126, 160, 10
+    CONTROL  "Per-monitor grid",       IDC_GRIDPERMON,  "Button", BS_AUTOCHECKBOX | WS_TABSTOP,            350, 140, 160, 10
 
     // ---- Performance ----
-    GROUPBOX "Performance", 0, 346, 90, 168, 96
-    LTEXT    "Frame rate:",    IDC_LBL_FRAMERATE, 354, 105, 60, 9
-    COMBOBOX IDC_FRAMERATE,    418, 102, 90, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT    "Anti-aliasing:", IDC_LBL_MSAA,      354, 125, 60, 9
-    COMBOBOX IDC_MSAA,         418, 122, 90, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT    "Ball speed:",    IDC_LBL_BALLSPEED, 354, 145, 60, 9
-    COMBOBOX IDC_BALLSPEED,    418, 142, 90, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX "Performance", IDC_STATIC, 342, 180, 176, 96
+    LTEXT    "Frame rate:",    IDC_LBL_FRAMERATE, 350, 196, 60, 9
+    COMBOBOX IDC_FRAMERATE,    414, 194, 96, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Anti-aliasing:", IDC_LBL_MSAA,      350, 216, 60, 9
+    COMBOBOX IDC_MSAA,         414, 214, 96, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT    "Ball speed:",    IDC_LBL_BALLSPEED, 350, 236, 60, 9
+    COMBOBOX IDC_BALLSPEED,    414, 234, 96, 100, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 
     // ---- Buttons ----
-    PUSHBUTTON    "Restore Defaults", IDC_RESTORE, 6,   260, 100, 14
-    PUSHBUTTON    "Test",             IDC_TEST,    116, 260, 80,  14
-    DEFPUSHBUTTON "OK",               IDOK,        404, 260, 50,  14
-    PUSHBUTTON    "Cancel",           IDCANCEL,    458, 260, 56,  14
+    PUSHBUTTON    "Restore Defaults", IDC_RESTORE, 6,   302, 100, 14
+    PUSHBUTTON    "Test",             IDC_TEST,    112, 302, 80,  14
+    DEFPUSHBUTTON "OK",               IDOK,        402, 302, 54,  14
+    PUSHBUTTON    "Cancel",           IDCANCEL,    460, 302, 56,  14
 END

@@ -7,6 +7,11 @@
 // Icon
 #define IDI_APPICON       301
 
+// Generic static (non-interactive) control id
+#ifndef IDC_STATIC
+#define IDC_STATIC        (-1)
+#endif
+
 // Dialog resource ID
 #define IDD_CONFIG        201
 
