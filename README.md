@@ -113,7 +113,11 @@ Unified displays: In multiple monitor setup, treat all monitors as one big displ
 
 ## Releases
 
-### v2.5 — December 5, 2026 (this fork)
+### v2.5.1 — December 5, 2026 (this fork)
+- **Fix:** the small settings preview now shows the actual scene (balls and grid) instead
+  of an empty / misplaced view.
+
+### v2.5.0 — December 5, 2026 (this fork)
 - **New visual options** (all optional in the settings dialog): ball resolution
   (Classic 16×8 / High 128×64), ball size, ball count (1–10), random ball directions,
   squash & stretch on impact, ball lighting, anisotropic filtering.
@@ -130,8 +134,6 @@ Unified displays: In multiple monitor setup, treat all monitors as one big displ
   the grid box.
 - **Fix:** background/scanline/clock overlays wrote to the depth buffer and could
   incorrectly occlude the 3D scene — overlays no longer write depth.
-- **Fix:** the small settings preview now shows the actual scene (balls and grid) instead
-  of an empty/misplaced view.
 
 See `CHANGELOG.md` for full technical detail.
 

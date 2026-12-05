@@ -16,6 +16,9 @@ v2.5 builds on v2.4.2 with a large set of optional visual features (all toggleab
 the settings dialog), a reworked grid system, and ball-to-ball collisions. All new
 effects are off/on configurable so the classic look remains available.
 
+Released in two steps: **v2.5.0** carries the features and the depth fixes; **v2.5.1**
+adds the settings-preview fix (see 0.5).
+
 ### 0.1 New ball and scene options
 - **Resolution** selector — Classic (16×8) or High (128×64) sphere tessellation.
 - **Ball size** (50–150 %) and **ball count** (1–10).
