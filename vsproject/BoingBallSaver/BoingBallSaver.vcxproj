@@ -53,6 +53,11 @@
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <!-- v2.4: build a .scr directly, and keep the .rc-embedded manifest (no VS auto-manifest) -->
+  <PropertyGroup>
+    <TargetExt>.scr</TargetExt>
+    <GenerateManifest>false</GenerateManifest>
+  </PropertyGroup>
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <ImportGroup Label="Shared">
@@ -106,9 +111,6 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>opengl32.lib
-;glu32.lib;
-gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -126,20 +128,19 @@ gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="BoingBallSaver.h" />
-    <ClInclude Include="framework.h" />
-    <ClInclude Include="Resource.h" />
-    <ClInclude Include="targetver.h" />
+    <ClInclude Include="..\..\src\resource.h" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="BoingBallSaver.ico" />
-    <Image Include="small.ico" />
+    <Image Include="..\..\src\BoingBallSaver.ico" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="BoingBallSaver.rc" />
+    <None Include="..\..\src\BoingBallSaver.manifest" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="BoingBallSaver_v2.3.cpp" />
+    <ResourceCompile Include="..\..\src\BoingBallSaver.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\src\BoingBallSaver_v2.5.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
