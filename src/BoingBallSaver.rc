@@ -56,6 +56,13 @@ BEGIN
     LTEXT    "Shadow opacity:", IDC_LBL_SHADOW, 184, 196, 66, 9
     COMBOBOX IDC_SHADOWOPACITY,  252, 194, 78, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 
+    // ---- About (credits) ----
+    GROUPBOX "About", IDC_STATIC, 176, 224, 160, 72
+    LTEXT    "Original screensaver", IDC_STATIC, 184, 238, 148, 9
+    CONTROL  "<a href=""https://github.com/Sinphaltimus/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11"">Sinphaltimus</a>", IDC_LINK_ORIG, "SysLink", WS_TABSTOP, 184, 248, 148, 10
+    LTEXT    "Enhanced fork", IDC_STATIC, 184, 266, 148, 9
+    CONTROL  "<a href=""https://github.com/citrocom/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11"">Markus Debus, CITRO Computer</a>", IDC_LINK_FORK, "SysLink", WS_TABSTOP, 184, 276, 148, 16
+
     // ---- Multi-monitor ----
     GROUPBOX "Multi-monitor", IDC_STATIC, 342, 46, 176, 128
     CONTROL  "Single (primary only)",  IDC_MONITOR_SINGLE,     "Button", BS_AUTORADIOBUTTON | WS_TABSTOP | WS_GROUP, 350, 62,  160, 10

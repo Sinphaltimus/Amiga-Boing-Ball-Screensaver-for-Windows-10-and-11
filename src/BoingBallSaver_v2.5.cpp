@@ -21,6 +21,7 @@
 #include <GL/glu.h>
 #include <commctrl.h>
 #include <commdlg.h>
+#include <shellapi.h>
 #include <mmsystem.h>
 #include <cmath>
 #include <cstdio>
@@ -1111,7 +1112,7 @@ static void LaunchTest(HWND hDlg) {
     }
 }
 
-static INT_PTR CALLBACK ConfigDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM) {
+static INT_PTR CALLBACK ConfigDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
     switch (msg) {
     case WM_INITDIALOG: {
         HICON hIc = LoadIconW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(IDI_APPICON));
@@ -1123,6 +1124,15 @@ static INT_PTR CALLBACK ConfigDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
         DlgLoadControls(hDlg);
         SetupTooltips(hDlg);
         return TRUE;
+    }
+    case WM_NOTIFY: {
+        LPNMHDR nh = (LPNMHDR)lParam;
+        if ((nh->code == NM_CLICK || nh->code == NM_RETURN) &&
+            (nh->idFrom == IDC_LINK_ORIG || nh->idFrom == IDC_LINK_FORK)) {
+            ShellExecuteW(hDlg, L"open", ((PNMLINK)lParam)->item.szUrl, NULL, NULL, SW_SHOWNORMAL);
+            return TRUE;
+        }
+        break;
     }
     case WM_COMMAND:
         switch (LOWORD(wParam)) {

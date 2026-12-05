@@ -61,3 +61,5 @@
 #define IDC_RANDOMDIR          1047   // checkbox: random ball directions
 #define IDC_GRIDALL            1048   // checkbox: extend grid across all monitors
 #define IDC_GRIDPERMON         1049   // checkbox: separate grid per monitor (unified)
+#define IDC_LINK_ORIG          1050   // SysLink: original author + repo
+#define IDC_LINK_FORK          1051   // SysLink: fork author + repo

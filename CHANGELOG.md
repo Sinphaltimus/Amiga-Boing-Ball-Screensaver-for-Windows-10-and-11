@@ -15,6 +15,8 @@ This file documents the changes relative to the original **v2.3** by Sinphaltimu
   `.scr` and shown in the settings dialog (title bar and header).
 - Settings dialog refreshed: a header with icon and title, consistent column alignment,
   and the grid-across-monitors options grouped with the multi-monitor modes.
+- Settings dialog: an "About" section with clickable links to the original author's and
+  the fork's repositories.
 
 ---
 
