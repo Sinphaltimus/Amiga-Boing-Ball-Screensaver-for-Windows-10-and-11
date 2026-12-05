@@ -44,23 +44,17 @@ Der MinGW-Build hängt nur von System-DLLs ab (kein VC++-Redistributable nötig)
 - Einstellungen: in den Bildschirmschoner-Einstellungen auf **Einstellungen…**
   (ruft die `.scr` mit `/c` auf) bzw. Rechtsklick → **Konfigurieren**.
 
-## Installer bauen (Inno Setup)
-Ein Installer-Skript liegt unter `installer/BoingBallSaver.iss`. Es installiert die
-`.scr` nach `System32` (erscheint dann in der Bildschirmschoner-Auswahl) und bringt
-eine Deinstallation mit.
+## Installieren/Deinstallieren per CMD (ohne Installer)
+Neben der `.scr` liegt `BoingBallSaver.cmd`. Damit lässt sich der Screensaver ohne
+separaten Installer verwalten:
 
-1. Screensaver bauen (Variante A oder B) und als `BoingBallSaver_v2.4.2.scr` in den
-   **Repo-Stammordner** legen (eine Ebene über `installer/`), oder `MyScrSource`
-   im Skript anpassen.
-2. [Inno Setup](https://jrsoftware.org/isdl.php) installieren.
-3. `installer/BoingBallSaver.iss` öffnen und **Compile** — oder:
-   `"%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" installer\BoingBallSaver.iss`
-4. Ergebnis: `BoingBallSaver_v2.4.2_Setup.exe` im Repo-Stammordner.
+- Doppelklick → Menü mit **Installieren / Deinstallieren / Starten**, oder
+- per Argument: `BoingBallSaver.cmd install` · `BoingBallSaver.cmd uninstall` · `BoingBallSaver.cmd start`
 
-**Signieren (empfohlen vor Veröffentlichung):** erst die `.scr` signieren, dann die
-Installer-EXE – in Inno unter *Tools → Configure Sign Tools* ein Sign-Tool (z. B. dein
-SimplySign/Certum-`signtool`) anlegen und im Skript die Zeile `; SignTool=signtool $f`
-einkommentieren.
+Installieren/Deinstallieren kopieren die `.scr` nach bzw. entfernen sie aus `System32`
+(dort als `BoingBallSaver.scr`) und fordern automatisch Adminrechte an (UAC).
+„Starten" führt einen Vollbild-Test aus. Das Skript sucht die `.scr` automatisch in
+seinem eigenen Ordner (erste `*.scr` daneben).
 
 ## Neu in v2.4.2
 - **Fix:** Im Einstellungsdialog war kein Multimonitor-Modus vorausgewählt

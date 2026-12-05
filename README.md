@@ -109,6 +109,8 @@ Unified displays: In multiple monitor setup, treat all monitors as one big displ
 - **Fix:** the saved multi-monitor mode is now pre-selected in the settings dialog.
 - **Fix:** in Unified mode the ball no longer deforms when it crosses onto another monitor.
 - Build now produces a `.scr` directly; app icon embedded.
+- Added `BoingBallSaver.cmd` helper to install / uninstall / start the screensaver
+  (copies to/from System32 with automatic elevation).
 
 See `CHANGELOG.md` for full technical detail.
 
