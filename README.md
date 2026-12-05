@@ -12,6 +12,8 @@ This project recreates the bouncing red‑and‑white checkered ball with modern
 > **MIT license** and author credit are retained. See `CHANGELOG.md` for the full list
 > of changes.
 
+![BoingBallSaver running across multiple monitors](docs/screensaver.png)
+
 ---
 
 ## ✨ Features
