@@ -156,7 +156,7 @@ static const COLORREF DEF_BG_COLOR = RGB(192, 192, 192);
 static const bool DEF_BALL_LIGHTING = true, DEF_EXIT_MOUSE = true;
 static const int  DEF_MULTIMON = 3, DEF_FRAMERATE = FR_VSYNC, DEF_BALLSPEED = 75, DEF_SHADOWOPACITY = 40;
 static const int  DEF_BALLRES = 2, DEF_BALLSIZE = 100, DEF_BALLCOUNT = 4, DEF_BGTYPE = 2, DEF_COLORTHEME = 1, DEF_MSAA = 0;
-static const bool DEF_AUTHTILT = false, DEF_SQUASH = true, DEF_ANISO = true, DEF_RANDOMDIR = true;
+static const bool DEF_AUTHTILT = false, DEF_SQUASH = false, DEF_ANISO = true, DEF_RANDOMDIR = true;
 static const bool DEF_BACKWALLGRID = true, DEF_REFLECTION = true, DEF_MOTIONTRAIL = false, DEF_SCANLINES = true, DEF_SHOWCLOCK = true;
 static const bool DEF_GRIDALLMON = true, DEF_GRIDPERMON = true;
 
