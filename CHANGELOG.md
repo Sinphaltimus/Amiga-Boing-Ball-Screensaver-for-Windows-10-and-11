@@ -57,6 +57,11 @@ normal (equal mass), with a small impact deformation.
 - **Background depth artefacts:** full-screen background overlays (gradient / starfield)
   and the scanline/clock overlays wrote to the depth buffer, which could incorrectly
   occlude parts of the 3D scene. Overlays no longer write depth.
+- **Preview pane:** the small preview in the Screen Saver settings now shows the actual
+  scene. Previously it could show no balls (it rendered the per-window ball set while the
+  balls were seeded into the shared set) and a misplaced grid (the per-monitor grid logic
+  mapped real monitor rectangles onto the tiny preview window). The preview now runs as a
+  self-contained single view, independent of the saved multi-monitor mode.
 
 ### 0.6 Settings dialog
 - **Test** button (launches a live preview), **tooltips** on every option, and

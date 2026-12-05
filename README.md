@@ -130,6 +130,8 @@ Unified displays: In multiple monitor setup, treat all monitors as one big displ
   the grid box.
 - **Fix:** background/scanline/clock overlays wrote to the depth buffer and could
   incorrectly occlude the 3D scene — overlays no longer write depth.
+- **Fix:** the small settings preview now shows the actual scene (balls and grid) instead
+  of an empty/misplaced view.
 
 See `CHANGELOG.md` for full technical detail.
 

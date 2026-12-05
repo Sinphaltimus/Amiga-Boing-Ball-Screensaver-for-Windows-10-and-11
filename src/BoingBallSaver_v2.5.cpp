@@ -702,7 +702,7 @@ static void DrawGrid(MonitorWindow& mw) {
     glDisable(GL_LIGHTING); glDisable(GL_TEXTURE_2D);
     glColor3f(GetRValue(g_gridColor)/255.0f, GetGValue(g_gridColor)/255.0f, GetBValue(g_gridColor)/255.0f);
     glLineWidth(2.0f);
-    bool unified = (g_multiMonitorMode == 3);
+    bool unified = (g_multiMonitorMode == 3) && !g_preview;
     if (g_gridPerMonitor && unified && g_monitorRects.size() > 1) {
         // Replicate a centred grid in each monitor's slice of the unified window,
         // so every screen looks like the primary instead of one stretched grid.
@@ -1294,7 +1294,7 @@ static HWND CreateSaverWindow(HINSTANCE hInst, HWND hParent, bool preview) {
         ShowWindow(hWnd, SW_SHOW); UpdateWindow(hWnd);
         MonitorWindow mw{};
         if (!InitGLWindow(mw, hWnd, rc.right - rc.left, rc.bottom - rc.top)) { DestroyWindow(hWnd); return nullptr; }
-        SeedBalls(g_balls, mw.floorY, true);
+        SeedBalls(mw.balls, mw.floorY, true);   // preview advances its own ball set
         g_monitorWindows.push_back(mw);
         g_hWnd = hWnd;
         return hWnd;
@@ -1441,7 +1441,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int) {
         float dt = ComputeDeltaTime();
         UpdateStars(dt);
 
-        bool global = (g_multiMonitorMode == 0 || g_multiMonitorMode == 2);
+        bool global = !g_preview && (g_multiMonitorMode == 0 || g_multiMonitorMode == 2);
 
         if (global) {
             // advance shared balls once, using the first window's bounds
