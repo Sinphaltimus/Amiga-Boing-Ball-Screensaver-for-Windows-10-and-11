@@ -6,7 +6,7 @@ There is a port of this for MacOS here: https://github.com/adamb3ll/Amiga-Boing-
 A Windows screensaver inspired by the classic Amiga **Boing Ball Demo**.  
 This project recreates the bouncing red‑and‑white checkered ball with modern OpenGL, configurable options, and a nostalgic twist.
 
-> **Enhanced fork (v2.4.2).** This is a fork of the original project by Sinphaltimus
+> **Enhanced fork (v2.5).** This is a fork of the original project by Sinphaltimus
 > (https://github.com/Sinphaltimus/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11),
 > with additional options and fixes by Markus Debus, CITRO Computer. The original
 > **MIT license** and author credit are retained. See `CHANGELOG.md` for the full list
@@ -31,6 +31,14 @@ This project recreates the bouncing red‑and‑white checkered ball with modern
   - **Exit on mouse movement** (toggle) *(v2.4)*
   - **Frame rate**: VSync / unlimited / 30 / 60 / 120 FPS *(v2.4)*
   - **Ball speed** and **shadow opacity** *(v2.4)*
+  - **Ball resolution** (Classic 16×8 / High 128×64), **ball size**, and **ball count 1–10** *(v2.5)*
+  - **Random ball directions** and **squash & stretch on impact** *(v2.5)*
+  - **Backgrounds**: Solid / Gradient / Starfield, plus themes (Classic Amiga, Mono, Ocean) *(v2.5)*
+  - **Effects**: back wall grid, floor reflection, motion trail, scanlines (CRT), digital clock *(v2.5)*
+  - **Anti-aliasing** (MSAA Off / 2× / 4× / 8×) *(v2.5)*
+  - **Per-monitor grid** — each screen gets its own grid in Unified mode *(v2.5)*
+  - In-dialog **Test** button and **tooltips** on every option *(v2.5)*
+- **Ball-to-ball collisions** — balls bounce off each other instead of passing through *(v2.5)*.
 - **Input triggers**: Screensaver exits on key press, mouse click, and (optionally) mouse movement.
 - **Cursor hiding**: Mouse pointer is hidden during full‑screen saver mode.
 - **Single-monitor mode blanks the other screens** *(v2.4)*.
@@ -49,15 +57,15 @@ or via the helper `BoingBallSaver.cmd` → *Settings*:
 
 ## 📂 Project Structure
 
-- `src/BoingBallSaver_v2.4.2.cpp` — main source code (current version)
+- `src/BoingBallSaver_v2.5.cpp` — main source code (current version)
 - `src/resource.h` — dialog and control IDs
 - `src/BoingBallSaver.rc` — dialog layout and resources
 - `src/BoingBallSaver.manifest` — Per-Monitor-V2 DPI + visual styles
 - `sounds/` — Boing ball bounce and wall hit WAV files
 - `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` — Visual Studio project (builds a `.scr` directly)
-- `CHANGELOG.md` — detailed change history (v2.4 / v2.4.1 / v2.4.2)
+- `CHANGELOG.md` — detailed change history (v2.4 / v2.4.1 / v2.4.2 / v2.5)
 - `docs/` — screenshots
-- `src/BoingBallSaver_v2.3.cpp`, `src/BoingBallSaver_v2.0.cpp` — previous versions (kept for reference)
+- `src/BoingBallSaver_v2.4.2.cpp`, `src/BoingBallSaver_v2.3.cpp`, `src/BoingBallSaver_v2.0.cpp` — previous versions (kept for reference)
 
 ---
 
@@ -104,6 +112,26 @@ Unified displays: In multiple monitor setup, treat all monitors as one big displ
 *Untested on windows 8 or older.
 
 ## Releases
+
+### v2.5 — December 5, 2026 (this fork)
+- **New visual options** (all optional in the settings dialog): ball resolution
+  (Classic 16×8 / High 128×64), ball size, ball count (1–10), random ball directions,
+  squash & stretch on impact, ball lighting, anisotropic filtering.
+- **Backgrounds & effects:** Solid / Gradient / Starfield types; Classic Amiga / Mono /
+  Ocean themes; back wall grid, floor reflection, motion trail, scanlines (CRT), digital
+  clock; anti-aliasing (MSAA Off / 2× / 4× / 8×).
+- **Per-monitor grid** (new): in Unified mode every monitor gets its own centred grid so
+  each screen looks like the primary, instead of one stretched grid.
+- **Ball-to-ball collisions** (new): balls now bounce off each other instead of
+  overlapping or passing through.
+- **Settings dialog:** live **Test** button, **tooltips** on every option, **Restore
+  Defaults**.
+- **Fix:** balls could drift behind the back-wall grid — the ball depth is now bounded to
+  the grid box.
+- **Fix:** background/scanline/clock overlays wrote to the depth buffer and could
+  incorrectly occlude the 3D scene — overlays no longer write depth.
+
+See `CHANGELOG.md` for full technical detail.
 
 ### v2.4.2 — December 4, 2026 (this fork)
 - **Settings dialog extended:** exit-on-mouse-movement toggle, frame-rate mode

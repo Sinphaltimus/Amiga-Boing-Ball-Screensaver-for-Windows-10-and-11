@@ -140,7 +140,7 @@
     <ResourceCompile Include="..\..\src\BoingBallSaver.rc" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\src\BoingBallSaver_v2.4.2.cpp" />
+    <ClCompile Include="..\..\src\BoingBallSaver_v2.5.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

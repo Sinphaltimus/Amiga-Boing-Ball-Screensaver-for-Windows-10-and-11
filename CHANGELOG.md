@@ -1,12 +1,67 @@
-# BoingBallSaver – Change Documentation v2.4 / v2.4.1 / v2.4.2
+# BoingBallSaver – Change Documentation v2.4 / v2.4.1 / v2.4.2 / v2.5
 
 This file documents the changes relative to the original **v2.3** by Sinphaltimus
 (Amiga Boing Ball screensaver for Windows 10/11).
 
 - **Base:** v2.3, **MIT** license (unchanged; the original author credit and MIT license are retained).
-- **Changes (v2.4 / v2.4.1 / v2.4.2):** © 2026 Markus Debus, CITRO Computer.
-- **Affected file:** `src/BoingBallSaver_v2.4.2.cpp` (plus `resource.h`, `BoingBallSaver.rc`,
+- **Changes (v2.4 / v2.4.1 / v2.4.2 / v2.5):** © 2026 Markus Debus, CITRO Computer.
+- **Affected file:** `src/BoingBallSaver_v2.5.cpp` (plus `resource.h`, `BoingBallSaver.rc`,
   `BoingBallSaver.manifest`, updated `BoingBallSaver.vcxproj`).
+
+---
+
+## 0. v2.5 — visual options, per-monitor grids, and physics
+
+v2.5 builds on v2.4.2 with a large set of optional visual features (all toggleable in
+the settings dialog), a reworked grid system, and ball-to-ball collisions. All new
+effects are off/on configurable so the classic look remains available.
+
+### 0.1 New ball and scene options
+- **Resolution** selector — Classic (16×8) or High (128×64) sphere tessellation.
+- **Ball size** (50–150 %) and **ball count** (1–10).
+- **Random ball directions** — with several balls, each starts in its own direction
+  (default on) instead of all moving alike.
+- **Squash & stretch on impact** — a short elastic deformation when the ball hits a
+  surface (optional).
+- **Ball lighting** and **anisotropic filtering** toggles.
+
+### 0.2 Backgrounds and effects
+- **Background type:** Solid, Gradient, or Starfield.
+- **Theme:** Custom, Classic Amiga, Mono, or Ocean (drives background, grid, and tint).
+  The *Background color* button applies to the Solid type and the Custom theme; other
+  themes define their own colour.
+- **Back wall grid**, **floor reflection**, **motion trail**, **scanlines (CRT)**, and a
+  **digital clock** (anchored to the top-right of the primary monitor in multi-monitor
+  setups).
+- **Anti-aliasing (MSAA):** Off / 2× / 4× / 8× via `WGL_ARB_pixel_format`.
+
+### 0.3 Grid system and multi-monitor
+- **Grid on all monitors** — stretch the floor/back-wall grid across the full width.
+- **Per-monitor grid** *(new)* — in Unified mode, draw a separate centred grid on every
+  monitor so each screen looks like the primary, instead of one stretched grid. Takes
+  precedence over *Grid on all monitors*.
+- Note: the *Extended* and *Replicated* modes already render an independent grid per
+  monitor; the new option brings that look to *Unified* (where balls bounce across
+  screens).
+
+### 0.4 Ball-to-ball collisions *(new)*
+Previously balls moved independently and could overlap or appear to merge when their
+paths crossed. v2.5 adds an elastic sphere–sphere collision: overlapping balls are
+separated along the contact normal and exchange the velocity component along that
+normal (equal mass), with a small impact deformation.
+
+### 0.5 Fixes
+- **Balls behind the grid:** the ball depth range was as large as the scene width, so a
+  ball could drift behind the back-wall grid (z &lt; −1). Depth is now bounded to the grid
+  box (z ∈ [−1, 1]); the width still spans the full (possibly unified) view.
+- **Background depth artefacts:** full-screen background overlays (gradient / starfield)
+  and the scanline/clock overlays wrote to the depth buffer, which could incorrectly
+  occlude parts of the 3D scene. Overlays no longer write depth.
+
+### 0.6 Settings dialog
+- **Test** button (launches a live preview), **tooltips** on every option, and
+  **Restore Defaults**.
+- Updated default configuration.
 
 ---
 
