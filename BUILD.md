@@ -48,13 +48,13 @@ Der MinGW-Build hängt nur von System-DLLs ab (kein VC++-Redistributable nötig)
 Neben der `.scr` liegt `BoingBallSaver.cmd`. Damit lässt sich der Screensaver ohne
 separaten Installer verwalten:
 
-- Doppelklick → Menü mit **Installieren / Deinstallieren / Starten**, oder
-- per Argument: `BoingBallSaver.cmd install` · `BoingBallSaver.cmd uninstall` · `BoingBallSaver.cmd start`
+- Doppelklick → Menü mit **Installieren / Deinstallieren / Starten / Einstellungen**, oder
+- per Argument: `BoingBallSaver.cmd install` · `uninstall` · `start` · `settings`
 
 Installieren/Deinstallieren kopieren die `.scr` nach bzw. entfernen sie aus `System32`
 (dort als `BoingBallSaver.scr`) und fordern automatisch Adminrechte an (UAC).
-„Starten" führt einen Vollbild-Test aus. Das Skript sucht die `.scr` automatisch in
-seinem eigenen Ordner (erste `*.scr` daneben).
+„Starten" führt einen Vollbild-Test aus, „Einstellungen" öffnet den Konfigurationsdialog
+(`/c`). Das Skript sucht die `.scr` automatisch in seinem eigenen Ordner (erste `*.scr` daneben).
 
 ## Neu in v2.4.2
 - **Fix:** Im Einstellungsdialog war kein Multimonitor-Modus vorausgewählt

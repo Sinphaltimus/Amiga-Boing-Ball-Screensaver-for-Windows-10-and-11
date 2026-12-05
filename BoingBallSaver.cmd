@@ -3,14 +3,15 @@ setlocal EnableExtensions
 title Amiga Boing Ball Screensaver
 
 rem ===========================================================================
-rem  BoingBallSaver.cmd  -  install / uninstall / start the screensaver
+rem  BoingBallSaver.cmd  -  install / uninstall / start / settings
 rem  Place this file next to the BoingBallSaver .scr and run it.
 rem  Original project by Sinphaltimus (MIT); helper by Markus Debus, CITRO Computer.
 rem
-rem  Usage:  BoingBallSaver.cmd [install | uninstall | start]
+rem  Usage:  BoingBallSaver.cmd [install | uninstall | start | settings]
 rem          (no argument -> interactive menu)
 rem  install / uninstall copy to / remove from System32 and need admin rights;
-rem  the script elevates itself automatically.
+rem  the script elevates itself automatically. start runs a full-screen test;
+rem  settings opens the configuration dialog.
 rem ===========================================================================
 
 rem --- Name used in System32 (clean name shown in the Screen Saver list) ---
@@ -33,20 +34,24 @@ echo.
 echo    [1]  Installieren    (nach System32, Adminrechte)
 echo    [2]  Deinstallieren  (aus System32, Adminrechte)
 echo    [3]  Starten         (Vollbild-Test)
-echo    [4]  Beenden
+echo    [4]  Einstellungen   (Konfigurationsdialog)
+echo    [5]  Beenden
 echo.
 set "ACTION="
-set /p "CH=Auswahl [1-4]: "
+set /p "CH=Auswahl [1-5]: "
 if "%CH%"=="1" set "ACTION=install"
 if "%CH%"=="2" set "ACTION=uninstall"
 if "%CH%"=="3" set "ACTION=start"
-if "%CH%"=="4" goto :eof
+if "%CH%"=="4" set "ACTION=settings"
+if "%CH%"=="5" goto :eof
 if not defined ACTION goto menu
 
 :dispatch
 if /i "%ACTION%"=="install"   goto needadmin
 if /i "%ACTION%"=="uninstall" goto needadmin
 if /i "%ACTION%"=="start"     goto do_start
+if /i "%ACTION%"=="settings"  goto do_settings
+if /i "%ACTION%"=="config"    goto do_settings
 echo Unbekannte Aktion: %ACTION%
 goto end
 
@@ -77,7 +82,7 @@ if errorlevel 1 (
 )
 echo.
 echo Fertig. Jetzt in den Bildschirmschoner-Einstellungen "BoingBallSaver" waehlen.
-echo Einstellungen: Rechtsklick auf die .scr -^> "Konfigurieren".
+echo Einstellungen: dieses Skript -^> [4], oder Rechtsklick auf die .scr -^> "Konfigurieren".
 goto end
 
 :do_uninstall
@@ -95,19 +100,30 @@ echo Deinstalliert.
 goto end
 
 :do_start
+call :resolve_run || goto end
+echo Starte Vollbild-Test - Maus bewegen / Taste druecken beendet ...
+"%RUN%" /s
+goto end
+
+:do_settings
+call :resolve_run || goto end
+echo Oeffne Einstellungen ...
+"%RUN%" /c
+goto end
+
+rem --- pick the installed copy if present, else the local .scr ---
+:resolve_run
 set "RUN=%DEST%"
 if not exist "%RUN%" set "RUN=%SRC%"
 if not defined RUN (
   echo Keine .scr gefunden.
-  goto end
+  exit /b 1
 )
 if not exist "%RUN%" (
   echo Keine .scr gefunden.
-  goto end
+  exit /b 1
 )
-echo Starte Vollbild-Test - Maus bewegen / Taste druecken beendet ...
-"%RUN%" /s
-goto end
+exit /b 0
 
 :end
 echo.
