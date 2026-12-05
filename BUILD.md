@@ -1,31 +1,31 @@
-# BoingBallSaver v2.4.2 — Build- und Installationsanleitung
+# BoingBallSaver v2.4.2 — Build & Installation Guide
 
-Erweiterte Fassung des Amiga-Boing-Ball-Screensavers von Sinphaltimus
-(Original: https://github.com/Sinphaltimus/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11).
-Original-Lizenz **MIT** bleibt erhalten; Änderungen (v2.4) © 2026 Markus Debus, CITRO Computer.
+Enhanced fork of the Amiga Boing Ball screensaver by Sinphaltimus
+(original: https://github.com/Sinphaltimus/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11).
+The original **MIT license** is retained; the v2.4.x changes are © 2026 Markus Debus, CITRO Computer.
 
-Repo-Struktur (relevante Teile):
-- `src/BoingBallSaver_v2.4.2.cpp` — Quellcode
-- `src/resource.h` — Control-/Ressourcen-IDs
-- `src/BoingBallSaver.rc` — Dialog, Icon, Sounds, Manifest (bindet die WAVs über `../sounds/` ein)
-- `src/BoingBallSaver.manifest` — Per-Monitor-V2-DPI + Visual Styles
-- `src/BoingBallSaver.ico` — App-Icon
-- `sounds/BoingBallF.wav`, `sounds/BoingBallW.wav` — Bounce-Sounds (Boden/Wand)
-- `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` — Visual-Studio-Projekt (erzeugt direkt eine `.scr`)
+Repository structure (relevant parts):
+- `src/BoingBallSaver_v2.4.2.cpp` — source code
+- `src/resource.h` — control / resource IDs
+- `src/BoingBallSaver.rc` — dialog, icon, sounds, manifest (references the WAVs via `../sounds/`)
+- `src/BoingBallSaver.manifest` — Per-Monitor-V2 DPI + visual styles
+- `src/BoingBallSaver.ico` — application icon
+- `sounds/BoingBallF.wav`, `sounds/BoingBallW.wav` — bounce sounds (floor / wall)
+- `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` — Visual Studio project (builds a `.scr` directly)
 
-## Variante A — Visual Studio (empfohlen)
-1. `BoingBallSaver.vcxproj` öffnen (VS 2022, Toolset v143).
-2. Konfiguration **Release / x64** wählen und bauen.
-3. Ergebnis ist direkt `BoingBallSaver.scr` (dank `<TargetExt>.scr</TargetExt>`).
+## Option A — Visual Studio (recommended)
+1. Open `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` (VS 2022, toolset v143).
+2. Select **Release / x64** and build.
+3. The output is `BoingBallSaver.scr` directly (thanks to `<TargetExt>.scr</TargetExt>`).
 
-Hinweise:
-- Das Manifest wird über die `.rc` eingebettet; deshalb ist im Projekt
-  `GenerateManifest=false` gesetzt (sonst doppeltes Manifest → Linkerfehler).
-- Die benötigten Libs (`opengl32, glu32, winmm, gdi32, comdlg32, advapi32,
-  comctl32`) werden per `#pragma comment(lib, …)` im Quellcode gelinkt.
+Notes:
+- The manifest is embedded via the `.rc`, so the project sets `GenerateManifest=false`
+  (otherwise you get a duplicate manifest → linker error).
+- The required libraries (`opengl32, glu32, winmm, gdi32, comdlg32, advapi32, comctl32`)
+  are linked via `#pragma comment(lib, …)` in the source.
 
-## Variante B — MinGW-w64 (plattformunabhängig, auch per Cross-Build)
-Aus dem Ordner `src/` ausführen (die `.rc` findet die WAVs über `../sounds/`):
+## Option B — MinGW-w64 (portable, also for cross-builds)
+Run from the `src/` folder (the `.rc` finds the WAVs via `../sounds/`):
 ```sh
 cd src
 x86_64-w64-mingw32-windres -DUNICODE -D_UNICODE -I. BoingBallSaver.rc -O coff -o resource.o
@@ -35,53 +35,52 @@ x86_64-w64-mingw32-g++ -municode -mwindows -O2 -DUNICODE -D_UNICODE \
   -static -static-libgcc -static-libstdc++
 x86_64-w64-mingw32-strip ../BoingBallSaver_v2.4.2.scr
 ```
-Der MinGW-Build hängt nur von System-DLLs ab (kein VC++-Redistributable nötig).
+The MinGW build only depends on system DLLs (no VC++ redistributable required).
 
-## Installieren
-- Rechtsklick auf die `.scr` → **Testen** (ohne Installation) oder **Installieren**.
-- Dauerhaft: `.scr` nach `C:\Windows\System32` kopieren (Adminrechte),
-  dann in den Bildschirmschoner-Einstellungen „BoingBallSaver v2.4" wählen.
-- Einstellungen: in den Bildschirmschoner-Einstellungen auf **Einstellungen…**
-  (ruft die `.scr` mit `/c` auf) bzw. Rechtsklick → **Konfigurieren**.
+## Install
 
-## Installieren/Deinstallieren per CMD (ohne Installer)
-Neben der `.scr` liegt `BoingBallSaver.cmd`. Damit lässt sich der Screensaver ohne
-separaten Installer verwalten:
+### Manual
+- Right-click the `.scr` → **Test** (without installing) or **Install**.
+- Permanent: copy the `.scr` into `C:\Windows\System32` (admin rights), then pick
+  "BoingBallSaver" in the Screen Saver settings.
+- Settings: right-click → **Configure** (or the "Settings…" button).
 
-- Doppelklick → Menü mit **Installieren / Deinstallieren / Starten / Einstellungen**, oder
-- per Argument: `BoingBallSaver.cmd install` · `uninstall` · `start` · `settings`
+### Install / uninstall via CMD (no installer)
+A helper script `BoingBallSaver.cmd` sits next to the `.scr`:
 
-Installieren/Deinstallieren kopieren die `.scr` nach bzw. entfernen sie aus `System32`
-(dort als `BoingBallSaver.scr`) und fordern automatisch Adminrechte an (UAC).
-„Starten" führt einen Vollbild-Test aus, „Einstellungen" öffnet den Konfigurationsdialog
-(`/c`). Das Skript sucht die `.scr` automatisch in seinem eigenen Ordner (erste `*.scr` daneben).
+- Double-click → menu with **Install / Uninstall / Start / Settings**, or
+- by argument: `BoingBallSaver.cmd install` · `uninstall` · `start` · `settings`
 
-## Neu in v2.4.2
-- **Fix:** Im Einstellungsdialog war kein Multimonitor-Modus vorausgewählt
-  (CheckRadioButton-Bereich war durch die ID-Reihenfolge leer) — Radios werden
-  jetzt explizit gesetzt.
-- **Fix:** Im Unified-Modus verformte sich der Ball beim Verlassen des
-  Hauptschirms (ultraweites Sichtfeld) — Unified nutzt jetzt ein flacheres FOV
-  mit zurückgesetzter Kamera; Ball bleibt rund, Physik unverändert.
+Install/uninstall copy the `.scr` to / remove it from `System32`
+(as `BoingBallSaver.scr`) and request admin rights automatically (UAC).
+"Start" runs a full-screen test, "Settings" opens the configuration dialog (`/c`).
+The script auto-detects the `.scr` in its own folder (first `*.scr` next to it).
 
-## Neu in v2.4.1
-- **Fix:** Rechtsklick → „Konfigurieren" (und jeder Start ohne `/s`) öffnet jetzt
-  den Einstellungsdialog statt den Screensaver zu starten. Die Kommandozeile folgt
-  Microsoft KB 182383: nur `/s` startet, `/p` ist Vorschau, `/c` bzw. kein Argument
-  zeigt die Einstellungen (modal zum Vordergrundfenster).
+## New in v2.4.2
+- **Fix:** no multi-monitor mode was pre-selected in the settings dialog
+  (CheckRadioButton's id range was empty because of the ID order) — the radios are
+  now set explicitly.
+- **Fix:** in Unified mode the ball deformed when leaving the primary screen
+  (ultra-wide field of view) — Unified now uses a flatter FOV with the camera pulled
+  back; the ball stays round, physics unchanged.
 
-## Neu in v2.4
-- Einstellungsdialog erweitert: **Beenden bei Mausbewegung**, **Bildrate**
-  (VSync / Unbegrenzt / 30 / 60 / 120), **Ballgeschwindigkeit**, **Schatten-Deckkraft**.
-- Beenden jetzt auch per **Mausbewegung** (abschaltbar), Tastatur-Fokus erzwungen.
-- **Single-Modus** schwärzt die übrigen Monitore (vorher Desktop sichtbar).
-- **Bildraten-Steuerung** statt ungebremster Schleife (VSync oder festes Limit).
-- **Per-Monitor-V2-DPI** (Manifest + Laufzeit-Fallback).
-- Robustes `/c /p /s`-Parsing; interne Aufräumarbeiten (Registry-/Fenster-Helfer,
-  Konstanten, Debug-Gerüst entfernt).
+## New in v2.4.1
+- **Fix:** right-click → "Configure" (and any launch without `/s`) now opens the
+  settings dialog instead of starting the screensaver. Command-line handling follows
+  Microsoft KB 182383: only `/s` runs, `/p` previews, `/c` or no argument shows the
+  settings (modal to the foreground window).
 
-## Hinweise
-- Ungetestet: der eigentliche Screensaver-Betrieb (Vollbild/Multimonitor/OpenGL)
-  muss auf echter Windows-Hardware geprüft werden.
-- Zum signierten Release: die gebaute `.scr` kann anschließend codesigniert und
-  z. B. per Inno Setup verteilt werden.
+## New in v2.4
+- Settings dialog extended: **exit on mouse movement**, **frame rate**
+  (VSync / unlimited / 30 / 60 / 120), **ball speed**, **shadow opacity**.
+- Exits on **mouse movement** (toggle); keyboard focus is forced.
+- **Single mode** blanks the other monitors (previously the desktop was visible).
+- **Frame-rate control** instead of an uncapped loop (VSync or a fixed cap).
+- **Per-Monitor-V2 DPI** (manifest + runtime fallback).
+- Robust `/c /p /s` parsing; internal cleanup (registry/window helpers, constants,
+  debug scaffolding removed).
+
+## Notes
+- Untested: actual screensaver operation (full-screen / multi-monitor / OpenGL) should
+  be verified on real Windows hardware.
+- For a signed release, the built `.scr` can be code-signed and distributed as desired.

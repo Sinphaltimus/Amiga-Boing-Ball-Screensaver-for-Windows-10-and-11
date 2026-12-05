@@ -31,14 +31,14 @@ echo ============================================
 echo    Amiga Boing Ball Screensaver
 echo ============================================
 echo.
-echo    [1]  Installieren    (nach System32, Adminrechte)
-echo    [2]  Deinstallieren  (aus System32, Adminrechte)
-echo    [3]  Starten         (Vollbild-Test)
-echo    [4]  Einstellungen   (Konfigurationsdialog)
-echo    [5]  Beenden
+echo    [1]  Install      (to System32, admin rights)
+echo    [2]  Uninstall    (from System32, admin rights)
+echo    [3]  Start        (full-screen test)
+echo    [4]  Settings     (configuration dialog)
+echo    [5]  Exit
 echo.
 set "ACTION="
-set /p "CH=Auswahl [1-5]: "
+set /p "CH=Choice [1-5]: "
 if "%CH%"=="1" set "ACTION=install"
 if "%CH%"=="2" set "ACTION=uninstall"
 if "%CH%"=="3" set "ACTION=start"
@@ -52,13 +52,13 @@ if /i "%ACTION%"=="uninstall" goto needadmin
 if /i "%ACTION%"=="start"     goto do_start
 if /i "%ACTION%"=="settings"  goto do_settings
 if /i "%ACTION%"=="config"    goto do_settings
-echo Unbekannte Aktion: %ACTION%
+echo Unknown action: %ACTION%
 goto end
 
 :needadmin
 net session >nul 2>&1
 if not errorlevel 1 goto admin_ok
-echo Diese Aktion benoetigt Administratorrechte - starte neu mit Elevation...
+echo This action requires administrator rights - relaunching elevated...
 powershell -NoProfile -Command "Start-Process -Verb RunAs -FilePath '%~f0' -ArgumentList '%ACTION%'"
 goto :eof
 
@@ -69,45 +69,45 @@ goto end
 
 :do_install
 if not defined SRC (
-  echo FEHLER: Keine .scr-Datei neben diesem Skript gefunden.
+  echo ERROR: no .scr file found next to this script.
   goto end
 )
-echo Installiere:
-echo    von "%SRC%"
-echo    nach "%DEST%"
+echo Installing:
+echo    from "%SRC%"
+echo    to   "%DEST%"
 copy /y "%SRC%" "%DEST%" >nul
 if errorlevel 1 (
-  echo FEHLER beim Kopieren.
+  echo ERROR while copying.
   goto end
 )
 echo.
-echo Fertig. Jetzt in den Bildschirmschoner-Einstellungen "BoingBallSaver" waehlen.
-echo Einstellungen: dieses Skript -^> [4], oder Rechtsklick auf die .scr -^> "Konfigurieren".
+echo Done. Select "BoingBallSaver" in the Screen Saver settings.
+echo Settings: run this script and choose [4], or right-click the .scr and choose Configure.
 goto end
 
 :do_uninstall
 if not exist "%DEST%" (
-  echo Nicht installiert (keine Datei in System32).
+  echo Not installed (no file in System32).
   goto end
 )
-echo Entferne "%DEST%" ...
+echo Removing "%DEST%" ...
 del /f /q "%DEST%" >nul 2>&1
 if exist "%DEST%" (
-  echo FEHLER: Datei konnte nicht geloescht werden (laeuft der Schoner evtl. noch?).
+  echo ERROR: could not delete the file (is the screensaver still running?).
   goto end
 )
-echo Deinstalliert.
+echo Uninstalled.
 goto end
 
 :do_start
 call :resolve_run || goto end
-echo Starte Vollbild-Test - Maus bewegen / Taste druecken beendet ...
+echo Starting full-screen test - move the mouse or press a key to exit ...
 "%RUN%" /s
 goto end
 
 :do_settings
 call :resolve_run || goto end
-echo Oeffne Einstellungen ...
+echo Opening settings ...
 "%RUN%" /c
 goto end
 
@@ -116,11 +116,11 @@ rem --- pick the installed copy if present, else the local .scr ---
 set "RUN=%DEST%"
 if not exist "%RUN%" set "RUN=%SRC%"
 if not defined RUN (
-  echo Keine .scr gefunden.
+  echo No .scr found.
   exit /b 1
 )
 if not exist "%RUN%" (
-  echo Keine .scr gefunden.
+  echo No .scr found.
   exit /b 1
 )
 exit /b 0

@@ -1,284 +1,273 @@
-# BoingBallSaver – Änderungsdokumentation v2.4 / v2.4.1 / v2.4.2
+# BoingBallSaver – Change Documentation v2.4 / v2.4.1 / v2.4.2
 
-Diese Datei dokumentiert die Änderungen gegenüber der Originalfassung **v2.3** von
-Sinphaltimus (Amiga-Boing-Ball-Screensaver für Windows 10/11).
+This file documents the changes relative to the original **v2.3** by Sinphaltimus
+(Amiga Boing Ball screensaver for Windows 10/11).
 
-- **Basis:** v2.3, Lizenz **MIT** (unverändert; Original-Urheber und MIT-Lizenz bleiben erhalten).
-- **Änderungen (v2.4 / v2.4.1 / v2.4.2):** © 2026 Markus Debus, CITRO Computer.
-- **Betroffene Datei:** `BoingBallSaver_v2.4.2.cpp` (plus `resource.h`, `BoingBallSaver.rc`,
-  `BoingBallSaver.manifest`, angepasste `BoingBallSaver.vcxproj`).
+- **Base:** v2.3, **MIT** license (unchanged; the original author credit and MIT license are retained).
+- **Changes (v2.4 / v2.4.1 / v2.4.2):** © 2026 Markus Debus, CITRO Computer.
+- **Affected file:** `src/BoingBallSaver_v2.4.2.cpp` (plus `resource.h`, `BoingBallSaver.rc`,
+  `BoingBallSaver.manifest`, updated `BoingBallSaver.vcxproj`).
 
 ---
 
-## 1. Das Wichtigste zuerst: Aufruf ohne Parameter startet nicht mehr den Screensaver
+## 1. First things first: a launch without parameters no longer starts the screensaver
 
 ### 1.1 Symptom
-Rechtsklick auf die `.scr` → **Konfigurieren** startete den Screensaver im Vollbild,
-statt den Einstellungsdialog zu öffnen.
+Right-clicking the `.scr` and choosing **Configure** started the screensaver full-screen
+instead of opening the settings dialog.
 
-### 1.2 Ursache
-Ein Windows-Screensaver ist eine normale ausführbare Datei, die über
-**Kommandozeilen-Argumente** gesteuert wird. Welche Aktion ausgeführt werden soll,
-teilt Windows ausschließlich über diese Argumente mit. Maßgeblich ist die von
-Microsoft dokumentierte Konvention (KB 182383, „Screen Saver Command Line Arguments"):
+### 1.2 Cause
+A Windows screensaver is a normal executable driven by **command-line arguments**. Windows
+communicates the requested action solely through those arguments. The relevant convention is
+documented by Microsoft (KB 182383, "Screen Saver Command Line Arguments"):
 
-| Aufruf              | Bedeutung                                              |
+| Invocation          | Meaning                                                |
 |---------------------|--------------------------------------------------------|
-| `ScreenSaver`       | **Einstellungsdialog anzeigen** (kein Argument!)       |
-| `ScreenSaver /c`    | Einstellungsdialog, modal zum Vordergrundfenster       |
-| `ScreenSaver /c:N`  | Einstellungsdialog, modal zum Fenster mit Handle `N`   |
-| `ScreenSaver /p N`  | Vorschau im Fenster mit Handle `N` (kleine Vorschau)   |
-| `ScreenSaver /s`    | Screensaver im Vollbild starten                        |
+| `ScreenSaver`       | **Show the settings dialog** (no argument!)            |
+| `ScreenSaver /c`    | Show the settings dialog, modal to the foreground window |
+| `ScreenSaver /c:N`  | Show the settings dialog, modal to window handle `N`   |
+| `ScreenSaver /p N`  | Preview inside window handle `N` (small preview)       |
+| `ScreenSaver /s`    | Run the screensaver full-screen                        |
 
-Der **springende Punkt**: „Kein Argument" bedeutet laut Spezifikation **Einstellungen**,
-**nicht** „Screensaver starten". Die Explorer-Aktion „Konfigurieren" ruft die `.scr`
-genau so auf – ohne `/s`, je nach Windows-Version ohne Argument oder mit `/c`.
+The **key point**: "no argument" means **settings**, not "run the screensaver". The Explorer
+"Configure" action invokes the `.scr` exactly that way — without `/s`, and depending on the
+Windows version either with no argument or with `/c`.
 
-Der bisherige Parser (v2.3/v2.4) war aber so gebaut:
-
-```text
-enthält Kommandozeile "/c" oder "-c"  -> Einstellungen
-enthält Kommandozeile "/p" oder "-p"  -> Vorschau
-sonst (ALLES andere, inkl. leer)      -> Screensaver starten   <-- FALSCH
-```
-
-Der **Default-Zweig „sonst → starten"** ist die Fehlerquelle: Ein Aufruf ohne
-erkanntes `/c`/`/p` – also auch der leere Aufruf der „Konfigurieren"-Aktion – landete
-im Start-Zweig. Ergebnis: Der Screensaver lief los, statt den Dialog zu zeigen.
-
-### 1.3 Korrektur (v2.4.1)
-Die Logik folgt jetzt exakt der Microsoft-Konvention. Entscheidend ist die Umkehr des
-Defaults: Es wird **nur noch bei explizitem `/s`** gestartet; alles andere – inklusive
-„kein Argument" – öffnet die Einstellungen:
+The previous parser (v2.3/v2.4) was built like this:
 
 ```text
-/s  oder -s            -> Screensaver starten   (NUR hier)
-/p  oder -p  [:|_ ]N   -> Vorschau (Eltern-Handle N)
-/c  oder -c  [:|_ ]N   -> Einstellungen (modal zu N)
-kein Argument / leer   -> Einstellungen
-unbekanntes Argument   -> Einstellungen         (sicherer Default)
+command line contains "/c" or "-c"  -> settings
+command line contains "/p" or "-p"  -> preview
+otherwise (EVERYTHING else, incl. empty)  -> run the screensaver   <-- WRONG
 ```
 
-Umgesetzt in `ParseCmdLine()`; der Konfig-Zweig in `wWinMain()` setzt zusätzlich
-`GetForegroundWindow()` als Eltern-Fenster, falls kein Handle übergeben wurde
-(KB: „modal to the foreground window"). Dadurch erscheint der Dialog auch nicht mehr
-hinter dem Bildschirmschoner-Einstellungsfenster.
+The **default branch "otherwise → run"** is the bug: any invocation not recognized as
+`/c`/`/p` — including the empty invocation of the "Configure" action — fell into the run
+branch. Result: the screensaver started instead of the dialog.
 
-### 1.4 Warum das sicher ist und nichts kaputt macht
-Die naheliegende Sorge wäre: „Wenn ‚kein Parameter' jetzt die Einstellungen öffnet –
-startet der Screensaver dann im normalen Betrieb überhaupt noch?" **Ja**, und zwar
-aus einem einfachen Grund: Windows startet einen Screensaver **immer mit `/s`** –
+### 1.3 Fix (v2.4.1)
+The logic now follows the Microsoft convention exactly. The crucial part is inverting the
+default: the saver now runs **only on an explicit `/s`**; everything else — including "no
+argument" — opens the settings:
 
-- beim automatischen Start nach Leerlauf (aus `HKCU\Control Panel\Desktop\SCRNSAVE.EXE`),
-- über den Button **Vorschau** in den Bildschirmschoner-Einstellungen,
-- über die Explorer-Aktion **Testen**.
+```text
+/s  or -s             -> run the screensaver   (ONLY here)
+/p  or -p  [:|_ ]N     -> preview (parent handle N)
+/c  or -c  [:|_ ]N     -> settings (modal to N)
+no argument / empty    -> settings
+unknown argument       -> settings             (safe default)
+```
 
-Alle drei liefern `/s` und laufen daher unverändert. **Ohne** `/s` wird der Saver nur
-von Dingen aufgerufen, die ohnehin den Dialog zeigen sollen:
+Implemented in `ParseCmdLine()`; the config branch in `wWinMain()` additionally uses
+`GetForegroundWindow()` as the parent window when no handle was supplied
+(KB: "modal to the foreground window"). This also keeps the dialog from appearing behind
+the Screen Saver settings window.
 
-- die Explorer-Aktion **Konfigurieren**,
-- der Button **Einstellungen…** in den Bildschirmschoner-Einstellungen (`/c:HWND`),
-- der direkte Start der Datei per Doppelklick aus einem Ordner.
+### 1.4 Why this is safe and breaks nothing
+The obvious worry: "If 'no parameter' now opens the settings — does the screensaver still
+start in normal operation?" **Yes**, for a simple reason: Windows always starts a screensaver
+**with `/s`** —
 
-Es gibt also **keine** reguläre Situation, in der „kein Parameter" eigentlich „starten"
-bedeuten müsste. Die alte Variante war schlicht entgegen der Spezifikation und führte
-genau zum beobachteten Fehlverhalten. Der neue sichere Default („unbekannt → Einstellungen")
-ist zudem robuster: Selbst wenn eine künftige Windows-Version eine leicht andere
-Konfigurations-Kommandozeile verwendet, landet man im Dialog statt im Vollbild.
+- on the automatic start after the idle timeout (from `HKCU\Control Panel\Desktop\SCRNSAVE.EXE`),
+- via the **Preview** button in the Screen Saver settings,
+- via the Explorer **Test** action.
 
-### 1.5 Verifikation
-Die Entscheidungstabelle wurde deterministisch getestet (eigenständiger Unit-Test der
-reinen Parser-Logik, ohne Windows). Alle Fälle grün:
+All three pass `/s` and are therefore unchanged. **Without** `/s` the saver is only invoked by
+things that should show the dialog anyway:
 
-| Eingabe       | Ergebnis         | Eltern-Handle |
+- the Explorer **Configure** action,
+- the **Settings…** button in the Screen Saver settings (`/c:HWND`),
+- launching the file directly by double-clicking it from a folder.
+
+So there is **no** regular situation where "no parameter" should mean "run". The old variant
+simply contradicted the specification and caused exactly the observed behavior. The new safe
+default ("unknown → settings") is also more robust: even if a future Windows version uses a
+slightly different configuration command line, you end up in the dialog rather than full-screen.
+
+### 1.5 Verification
+The decision table was tested deterministically (a standalone unit test of the pure parser
+logic, without Windows). All cases pass:
+
+| Input         | Result           | Parent handle |
 |---------------|------------------|---------------|
-| (null) / `""` / `"   "` | Einstellungen | – |
-| `/s` `/S` `-s` `  /s` | Starten | – |
-| `/c` `/C` `-c` | Einstellungen | – |
-| `/c:1234` / `/c 1234` | Einstellungen | 1234 |
-| `/p 5678` / `/p:5678` / `/P 42` | Vorschau | 5678 / 42 |
-| `/a 99` (unbekannt) | Einstellungen | 99 |
+| (null) / `""` / `"   "` | settings | – |
+| `/s` `/S` `-s` `  /s` | run | – |
+| `/c` `/C` `-c` | settings | – |
+| `/c:1234` / `/c 1234` | settings | 1234 |
+| `/p 5678` / `/p:5678` / `/P 42` | preview | 5678 / 42 |
+| `/a 99` (unknown) | settings | 99 |
 
-> Hinweis: Der tatsächliche Screensaver-/Vorschau-Betrieb (Vollbild, OpenGL,
-> Multimonitor) ist nicht in einer Nicht-Windows-Umgebung testbar und sollte auf
-> echter Windows-Hardware gegengeprüft werden.
-
----
-
-## 2. Neuer, erweiterter Einstellungsdialog
-
-Der Dialog (`IDD_CONFIG`, Prozedur `ConfigDlgProc`) wurde vergrößert und um mehrere
-Optionen ergänzt. Alle Werte werden unter
-`HKCU\Software\AirTwerx\BoingBallSaver` gespeichert (in 32- **und** 64-Bit-Hive gespiegelt).
-
-### 2.1 Bestehende Optionen (unverändert)
-- Bodenschatten, Wandschatten, Gitter, **Ton**, klassische Ball-Geometrie,
-  Ball-Beleuchtung, Hintergrundfarbe, Multimonitor-Modus (Single/Extended/Replicated/Unified).
-
-### 2.2 Neue Optionen
-| Option (Dialog) | Registry-Wert | Werte | Standard | Wirkung |
-|-----------------|---------------|-------|----------|---------|
-| Beenden bei Mausbewegung | `ExitOnMouseMove` (DWORD 0/1) | an/aus | an | Siehe 3.1 |
-| Bildrate | `FrameRateMode` (DWORD 0–4) | VSync / Unbegrenzt / 30 / 60 / 120 | VSync | Siehe 3.4 |
-| Ballgeschwindigkeit | `BallSpeedPct` (DWORD) | 50–200 % | 100 % | skaliert `g_timeScale` |
-| Schatten-Deckkraft | `ShadowOpacityPct` (DWORD) | 20–80 % | 40 % | Alpha der Schatten |
-
-Dialog-technisch: `DS_CENTER` (zentriert), Zahlenwerte als Dropdown-Listen
-(`CBS_DROPDOWNLIST`), Common-Controls v6 über das Manifest; `InitCommonControlsEx`
-wird vor dem Dialog aufgerufen. „Restore Defaults" setzt auch die neuen Werte zurück.
+> Note: actual screensaver/preview operation (full-screen, OpenGL, multi-monitor) cannot be
+> tested in a non-Windows environment and should be verified on real Windows hardware.
 
 ---
 
-## 3. Umgesetzte Verbesserungen aus dem Code-Review
+## 2. New, extended settings dialog
 
-### 3.1 Beenden per Mausbewegung (abschaltbar)
-Bisher beendete nur ein Klick/Tastendruck den Saver, **nicht** eine Mausbewegung –
-untypisch für einen Screensaver. Neu: In beiden Fensterprozeduren wird `WM_MOUSEMOVE`
-ausgewertet (`HandleMouseMove()`). Verglichen wird in **Bildschirmkoordinaten**
-(`GetCursorPos`), damit es über mehrere Monitore/Fenster hinweg konsistent ist; erst
-ab einer Schwelle von `MOUSE_THRESHOLD` (6 px) wird beendet (verhindert Fehlauslösung
-durch die initiale `WM_MOUSEMOVE`). Abschaltbar über die neue Option.
+The dialog (`IDD_CONFIG`, procedure `ConfigDlgProc`) was enlarged and gained several options.
+All values are stored under `HKCU\Software\AirTwerx\BoingBallSaver` (mirrored into both the
+32- and 64-bit hives).
 
-### 3.2 Zuverlässiges Beenden per Tastatur
-`WS_POPUP`-Fenster mit `SWP_NOACTIVATE` erhalten nicht automatisch den Tastaturfokus –
-Tastendrücke kamen u. U. nirgends an. Neu: Nach dem Erzeugen wird für das Hauptfenster
-`SetForegroundWindow` + `SetFocus` gesetzt (auch nach einem Rebuild).
+### 2.1 Existing options (unchanged)
+- Floor shadow, wall shadow, grid, **sound**, classic ball geometry, ball lighting,
+  background color, multi-monitor mode (Single/Extended/Replicated/Unified).
 
-### 3.3 Single-Modus schwärzt die übrigen Monitore
-Bisher deckte „Single" nur den Primärmonitor ab; auf den anderen blieb der Desktop
-sichtbar (auch ein kleines Sicherheitsthema). Neu: `EnumSingleProc` erzeugt das
-OpenGL-Fenster auf dem Primärmonitor und auf allen anderen schwarze Abdeck-Fenster
-(eigene Fensterklasse `kBlankClassName` mit schwarzem Hintergrund-Brush,
-`BlankWndProc`). Diese Abdeck-Fenster beenden den Saver ebenfalls bei Eingabe.
+### 2.2 New options
+| Option (dialog) | Registry value | Values | Default | Effect |
+|-----------------|----------------|--------|---------|--------|
+| Exit on mouse movement | `ExitOnMouseMove` (DWORD 0/1) | on/off | on | See 3.1 |
+| Frame rate | `FrameRateMode` (DWORD 0–4) | VSync / unlimited / 30 / 60 / 120 | VSync | See 3.4 |
+| Ball speed | `BallSpeedPct` (DWORD) | 50–200 % | 100 % | scales `g_timeScale` |
+| Shadow opacity | `ShadowOpacityPct` (DWORD) | 20–80 % | 40 % | shadow alpha |
 
-### 3.4 Bildraten-Steuerung statt ungebremster Schleife
-Die alte Hauptschleife lief mit `Sleep(1)` praktisch ungebremst (unnötige GPU-Last,
-Hitze, Stromverbrauch). Neu:
-- **VSync** (Standard): `wglSwapIntervalEXT(1)`; `SwapBuffers` synchronisiert auf die
-  Bildwiederholrate. Ist VSync nicht verfügbar, wird automatisch auf 60 FPS begrenzt.
-- **Festes Limit** (30/60/120): `LimitFrameRate()` mit QPC-basiertem Timing
-  (`timeBeginPeriod(1)` für genaues `Sleep`, letzter Rest per Spin-Wait).
-- **Unbegrenzt**: wie bisher ungebremst (für Benchmarks).
+Dialog details: `DS_CENTER` (centered), numeric values as drop-down lists
+(`CBS_DROPDOWNLIST`), Common Controls v6 via the manifest; `InitCommonControlsEx` is called
+before the dialog. "Restore Defaults" also resets the new values.
 
-### 3.5 Per-Monitor-V2-DPI-Awareness
-Die alte Fassung hatte nur das Standard-`asInvoker`-Manifest (keine DPI-Awareness) →
-auf Mixed-DPI-Multimonitor-Setups falsche Fenstergrößen/Unschärfe. Neu:
-`BoingBallSaver.manifest` deklariert **PerMonitorV2**; zusätzlich ruft
-`EnablePerMonitorDpi()` zur Laufzeit `SetProcessDpiAwarenessContext` als Fallback auf.
+---
 
-### 3.6 Build erzeugt direkt eine `.scr`
-Das VS-Projekt war `Application` ohne `<TargetExt>`, erzeugte also eine `.exe`. Neu:
-`<TargetExt>.scr</TargetExt>` → der Build liefert direkt `BoingBallSaver.scr`.
-Weil das Manifest über die `.rc` eingebettet wird, ist `<GenerateManifest>false</GenerateManifest>`
-gesetzt (sonst doppeltes Manifest → Linkerfehler).
+## 3. Implemented improvements from the code review
 
-### 3.7 App-Icon
-`BoingBallSaver.ico` wird jetzt über die `.rc` eingebettet (`IDI_APPICON`), damit die
-`.scr` in der Bildschirmschoner-Auswahl ein eigenes Icon hat.
+### 3.1 Exit on mouse movement (toggle)
+Previously only a click/keystroke dismissed the saver, **not** mouse movement — unusual for a
+screensaver. New: both window procedures handle `WM_MOUSEMOVE` (`HandleMouseMove()`). The
+comparison is done in **screen coordinates** (`GetCursorPos`) so it is consistent across
+monitors/windows; it only dismisses beyond a threshold of `MOUSE_THRESHOLD` (6 px) to avoid a
+false trigger from the initial `WM_MOUSEMOVE`. Can be turned off via the new option.
 
-### 3.8 Fix (v2.4.2): Kein Multimonitor-Modus im Dialog vorausgewählt
-**Symptom:** Im Einstellungsdialog war keiner der vier Radio-Buttons
-(Single/Extended/Replicated/Unified) aktiv.
-**Ursache:** Die Vorauswahl lief über
-`CheckRadioButton(hDlg, IDC_MONITOR_SINGLE, IDC_MONITOR_UNIFIED, …)`. Diese API
-erwartet `idFirst ≤ idLast`. Die IDs sind aber:
+### 3.2 Reliable keyboard dismissal
+`WS_POPUP` windows with `SWP_NOACTIVATE` do not automatically receive keyboard focus — keys
+might not arrive anywhere. New: after creation the main window gets `SetForegroundWindow` +
+`SetFocus` (also after a rebuild).
+
+### 3.3 Single mode blanks the other monitors
+Previously "Single" only covered the primary monitor; the desktop stayed visible on the others
+(also a minor security concern). New: `EnumSingleProc` creates the OpenGL window on the primary
+monitor and black cover windows on all others (a dedicated window class `kBlankClassName` with
+a black background brush, `BlankWndProc`). These cover windows also dismiss the saver on input.
+
+### 3.4 Frame-rate control instead of an uncapped loop
+The old main loop ran with `Sleep(1)`, essentially uncapped (needless GPU load, heat, power).
+New:
+- **VSync** (default): `wglSwapIntervalEXT(1)`; `SwapBuffers` synchronizes to the refresh rate.
+  If VSync is unavailable, it falls back to a 60 FPS cap automatically.
+- **Fixed cap** (30/60/120): `LimitFrameRate()` with QPC-based timing
+  (`timeBeginPeriod(1)` for accurate `Sleep`, the last bit via a spin-wait).
+- **Unlimited**: uncapped as before (for benchmarks).
+
+### 3.5 Per-Monitor-V2 DPI awareness
+The old version only had the default `asInvoker` manifest (no DPI awareness) → wrong window
+sizes/blurriness on mixed-DPI multi-monitor setups. New: `BoingBallSaver.manifest` declares
+**PerMonitorV2**; additionally `EnablePerMonitorDpi()` calls `SetProcessDpiAwarenessContext` at
+runtime as a fallback.
+
+### 3.6 Build produces a `.scr` directly
+The VS project was `Application` without `<TargetExt>`, so it produced an `.exe`. New:
+`<TargetExt>.scr</TargetExt>` → the build yields `BoingBallSaver.scr` directly. Because the
+manifest is embedded via the `.rc`, `<GenerateManifest>false</GenerateManifest>` is set
+(otherwise a duplicate manifest → linker error).
+
+### 3.7 App icon
+`BoingBallSaver.ico` is now embedded via the `.rc` (`IDI_APPICON`) so the `.scr` has its own
+icon in the Screen Saver list.
+
+### 3.8 Fix (v2.4.2): no multi-monitor mode pre-selected in the dialog
+**Symptom:** none of the four radio buttons (Single/Extended/Replicated/Unified) was active in
+the settings dialog.
+**Cause:** the pre-selection used
+`CheckRadioButton(hDlg, IDC_MONITOR_SINGLE, IDC_MONITOR_UNIFIED, …)`. That API expects
+`idFirst ≤ idLast`. But the IDs are:
 `IDC_MONITOR_EXTENDED=1009`, `REPLICATED=1010`, `UNIFIED=1011`, `SINGLE=1012` —
-`IDC_MONITOR_SINGLE` (1012) ist also numerisch **hinter** `IDC_MONITOR_UNIFIED` (1011).
-Der übergebene Bereich `[1012 … 1011]` ist damit leer, und es wird **kein** Radio
-angehakt. (Der Originalautor hatte die Radios bewusst einzeln gesetzt und im Code
-vermerkt „without relying on grouping" — beim Umbau auf `CheckRadioButton` ging das
-verloren.)
-**Korrektur:** Die Radios werden wieder **explizit** gesetzt (alle vier auf
-`BST_UNCHECKED`, dann der aktive auf `BST_CHECKED`). Das ist unabhängig von der
-ID-Reihenfolge und der Dialog-Gruppierung.
+so `IDC_MONITOR_SINGLE` (1012) is numerically **after** `IDC_MONITOR_UNIFIED` (1011). The
+supplied range `[1012 … 1011]` is therefore empty and **no** radio is checked. (The original
+author deliberately set the radios individually and noted "without relying on grouping" in the
+code — that was lost in the refactor to `CheckRadioButton`.)
+**Fix:** the radios are set **explicitly** again (all four to `BST_UNCHECKED`, then the active
+one to `BST_CHECKED`). This is independent of ID order and dialog grouping.
 
-### 3.9 Fix (v2.4.2): Ball verformt sich im Unified-Modus
-**Symptom:** Sobald der Ball im Unified-Modus den Hauptbildschirm verließ, wirkte er
-verzerrt/gestreckt.
-**Ursache:** Unified legt **ein** Perspektiv-Fenster über den gesamten virtuellen
-Bildschirm. Bei mehreren nebeneinanderliegenden Monitoren ist dieses Fenster extrem
-breit (z. B. 32:9). Mit dem bisherigen vertikalen Sichtfeld von 45° ergibt sich ein
-**sehr großes horizontales Sichtfeld** (bei 32:9 rund 110°). In einer Perspektive wird
-eine Kugel abseits der Bildmitte zwangsläufig als Ellipse projiziert — je weiter außen
-und je größer das FOV, desto stärker. Das ist der sichtbare „Verform"-Effekt beim
-Übergang auf den zweiten Monitor (kein Logikfehler, sondern reine Projektionsgeometrie).
-**Korrektur:** Im Unified-Modus wird ein **flacheres** vertikales FOV (`UNIFIED_FOV_Y`,
-20°) verwendet und die **Kamera entsprechend weiter zurückgesetzt** (`camDist`), sodass
-die sichtbare Höhe — und damit alle Physik-Grenzen — exakt gleich bleiben; nur die
-perspektivische Streckung sinkt deutlich (horizontales FOV bei 32:9 von ~110° auf ~64°).
-Die übrigen Modi sind davon **nicht** betroffen (dort bleibt `camDist` rechnerisch
-exakt 2.0 wie zuvor). Technik: `ApplyViewportAndProjection` wählt FOV und `camDist`
-je Modus; `RenderFrameMonitor` verschiebt die Kamera um `-mw.camDist`.
+### 3.9 Fix (v2.4.2): ball deforms in Unified mode
+**Symptom:** as soon as the ball left the primary screen in Unified mode, it looked
+distorted/stretched.
+**Cause:** Unified puts **one** perspective window across the entire virtual screen. With
+several monitors side by side this window is extremely wide (e.g. 32:9). With the previous
+45° vertical field of view this gives a **very large horizontal FOV** (around 110° at 32:9). In
+a perspective projection a sphere off the optical axis is necessarily projected as an ellipse —
+the further out and the larger the FOV, the stronger. That is the visible "deform" effect when
+crossing to the second monitor (not a logic bug, purely projection geometry).
+**Fix:** Unified mode now uses a **flatter** vertical FOV (`UNIFIED_FOV_Y`, 20°) and pulls the
+**camera back accordingly** (`camDist`), so the visible height — and thus all physics bounds —
+stay identical; only the perspective stretch is reduced significantly (horizontal FOV at 32:9
+drops from ~110° to ~64°). The other modes are **not** affected (there `camDist` remains
+exactly 2.0 as before). Mechanics: `ApplyViewportAndProjection` picks FOV and `camDist` per
+mode; `RenderFrameMonitor` translates the camera by `-mw.camDist`.
 
-> Hinweis zur Abstimmung: `UNIFIED_FOV_Y` (20°) ist ein Kompromiss zwischen „rund" und
-> „räumlich". Kleiner → runder/flacher (fast orthografisch), größer → mehr Tiefe, aber
-> wieder mehr Verzerrung. Der Wert lässt sich in einer Konstante anpassen. Die vollständig
-> verzerrungsfreie Lösung wäre ein eigener Viewport/Teil-Frustum **pro Monitor** (größerer
-> Umbau; bei Bedarf separat umsetzbar).
+> Tuning note: `UNIFIED_FOV_Y` (20°) is a compromise between "round" and "spatial". Smaller →
+> rounder/flatter (almost orthographic), larger → more depth but more distortion again. The
+> value can be adjusted in a constant. The fully distortion-free solution would be a dedicated
+> viewport / sub-frustum **per monitor** (a larger change; can be done separately if needed).
 
 ---
 
-## 4. Interne Aufräumarbeiten (keine Verhaltensänderung)
+## 4. Internal cleanup (no behavior change)
 
-- **Registry:** Die drei fast identischen Lese- und drei Schreibfunktionen wurden durch
-  eine generische `RegReadDword`/`RegWriteDword` plus dünne typisierte Wrapper ersetzt.
-- **Fenster-Init:** DC/Pixelformat/Kontext/`SetupGL` stecken jetzt in einem einzigen
-  Helfer `InitGLWindow()` statt in vier nahezu gleichen Code-Blöcken.
-- **Konstanten:** Physik-/Startwerte (`BALL_RADIUS`, `GRAVITY`, `REBOUND_VY`, `INIT_VX`,
-  `SPIN_SPEED`, `PI_F`, `MOUSE_THRESHOLD`) sind benannt statt als Magic Numbers verstreut.
-- **Debug-Gerüst:** Die auskommentierten `DebugMode`-Blöcke wurden entfernt.
-- **`#pragma comment(lib, …)`** steht jetzt unter `#ifdef _MSC_VER`, damit der
-  MinGW-Build warnungsfrei bleibt (MinGW linkt über `-l`-Flags).
+- **Registry:** the three near-identical read and three write functions were replaced with a
+  generic `RegReadDword`/`RegWriteDword` plus thin typed wrappers.
+- **Window init:** DC/pixel-format/context/`SetupGL` now live in a single helper
+  `InitGLWindow()` instead of four almost identical blocks.
+- **Constants:** physics/start values (`BALL_RADIUS`, `GRAVITY`, `REBOUND_VY`, `INIT_VX`,
+  `SPIN_SPEED`, `PI_F`, `MOUSE_THRESHOLD`) are named instead of scattered magic numbers.
+- **Debug scaffolding:** the commented-out `DebugMode` blocks were removed.
+- **`#pragma comment(lib, …)`** is now under `#ifdef _MSC_VER` so the MinGW build stays
+  warning-free (MinGW links via `-l` flags).
 
 ---
 
-## 5. Neue/geänderte Registry-Werte (Übersicht)
+## 5. New/changed registry values (overview)
 
-Pfad: `HKEY_CURRENT_USER\Software\AirTwerx\BoingBallSaver` (REG_DWORD)
+Path: `HKEY_CURRENT_USER\Software\AirTwerx\BoingBallSaver` (REG_DWORD)
 
-| Wert | Bedeutung | Standard |
-|------|-----------|----------|
-| `FloorShadow`, `WallShadow`, `Grid`, `Sound`, `BallLighting` | an/aus (0/1) | 1 |
-| `GeometryMode` | 1 = klassisch 16×8, 0 = glatt 64×32 | 1 |
+| Value | Meaning | Default |
+|-------|---------|---------|
+| `FloorShadow`, `WallShadow`, `Grid`, `Sound`, `BallLighting` | on/off (0/1) | 1 |
+| `GeometryMode` | 1 = classic 16×8, 0 = smooth 64×32 | 1 |
 | `BackgroundColor` | COLORREF | 0xC0C0C0 |
 | `MultiMonitorMode` | 0=Single,1=Extended,2=Replicated,3=Unified | 0 |
-| `ExitOnMouseMove` *(neu)* | an/aus (0/1) | 1 |
-| `FrameRateMode` *(neu)* | 0=VSync,1=Unbegrenzt,2=30,3=60,4=120 | 0 |
-| `BallSpeedPct` *(neu)* | 50–200 | 100 |
-| `ShadowOpacityPct` *(neu)* | 20–80 | 40 |
+| `ExitOnMouseMove` *(new)* | on/off (0/1) | 1 |
+| `FrameRateMode` *(new)* | 0=VSync,1=unlimited,2=30,3=60,4=120 | 0 |
+| `BallSpeedPct` *(new)* | 50–200 | 100 |
+| `ShadowOpacityPct` *(new)* | 20–80 | 40 |
 
 ---
 
-## 6. Bauen und Testen
+## 6. Build & test
 
-- **Visual Studio:** `BoingBallSaver.vcxproj` öffnen, Release/x64 bauen → `BoingBallSaver.scr`.
-- **MinGW-w64:** siehe `BUILD.md` (statisch gelinkt, keine VC++-Runtime nötig).
-- Die benötigten Libs (`opengl32, glu32, winmm, gdi32, comdlg32, advapi32, comctl32`)
-  werden unter MSVC per Pragma, unter MinGW per `-l`-Flag gelinkt.
+- **Visual Studio:** open `BoingBallSaver.vcxproj`, build Release/x64 → `BoingBallSaver.scr`.
+- **MinGW-w64:** see `BUILD.md` (statically linked, no VC++ redistributable needed).
+- The required libraries (`opengl32, glu32, winmm, gdi32, comdlg32, advapi32, comctl32`) are
+  linked via pragmas under MSVC and via `-l` flags under MinGW.
 
-**Zu prüfen auf Windows:**
-1. Rechtsklick → **Konfigurieren** öffnet den Einstellungsdialog (nicht den Saver).
-2. **Testen** bzw. Leerlauf-Start startet den Saver (via `/s`).
-3. Mausbewegung beendet den Saver (wenn aktiviert); Tastendruck/Klick ebenso.
-4. Single-Modus: Nebenmonitore sind schwarz.
-5. Bildraten-Option wirkt (VSync vs. festes Limit).
-6. Einstellungsdialog: der gespeicherte Multimonitor-Modus ist vorausgewählt.
-7. Unified-Modus: der Ball bleibt beim Übergang über Monitorgrenzen rund.
+**To verify on Windows:**
+1. Right-click → **Configure** opens the settings dialog (not the saver).
+2. **Test** / idle start runs the saver (via `/s`).
+3. Mouse movement dismisses the saver (if enabled); a keystroke/click does too.
+4. Single mode: the secondary monitors are black.
+5. The frame-rate option takes effect (VSync vs. fixed cap).
+6. Settings dialog: the saved multi-monitor mode is pre-selected.
+7. Unified mode: the ball stays round when crossing monitor boundaries.
 
-Diagnose: Der Saver schreibt `[BoingBall]`-Meldungen via `OutputDebugString`
-(mit **DebugView**/Sysinternals sichtbar) – hilfreich bei Problemen mit
-Display-Wechsel/Standby.
+Diagnostics: the saver writes `[BoingBall]` messages via `OutputDebugString`
+(visible with **DebugView**/Sysinternals) — handy for display-change/suspend problems.
 
 ---
 
-## 7. Versionshistorie (Kurzfassung)
+## 7. Version history (short)
 
-- **v2.1** – Device-Loss-Handling (Display-Wechsel/Standby/`SwapBuffers`-Fehler).
-- **v2.2** – Rebuild-and-continue statt Beenden bei Surface-Verlust.
-- **v2.3** – Preview-Fix (Vorschau bleibt nicht schwarz).
-- **v2.4** – Erweiterter Einstellungsdialog, Maus-Exit, Tastaturfokus, Single-Blanking,
-  Bildraten-Steuerung, DPI-Awareness, robustes Kommandozeilen-Parsing, interne Aufräumarbeiten.
-- **v2.4.1** – Fix: Aufruf ohne `/s` (inkl. „Konfigurieren" ohne Argument) öffnet die
-  Einstellungen statt den Saver zu starten (siehe Abschnitt 1).
-- **v2.4.2** – Fix: Multimonitor-Radio im Dialog wird wieder vorausgewählt (Abschnitt 3.8);
-  Fix: Ball-Verformung im Unified-Modus durch flacheres FOV behoben (Abschnitt 3.9).
+- **v2.1** – device-loss handling (display change / standby / `SwapBuffers` failure).
+- **v2.2** – rebuild-and-continue instead of quitting on surface loss.
+- **v2.3** – preview fix (the preview no longer goes black).
+- **v2.4** – extended settings dialog, mouse-exit, keyboard focus, single-mode blanking,
+  frame-rate control, DPI awareness, robust command-line parsing, internal cleanup.
+- **v2.4.1** – fix: a launch without `/s` (incl. "Configure" with no argument) opens the
+  settings instead of starting the saver (see section 1).
+- **v2.4.2** – fix: the multi-monitor radio is pre-selected in the dialog again (section 3.8);
+  fix: ball deformation in Unified mode resolved via a flatter FOV (section 3.9).

@@ -41,7 +41,7 @@ This project recreates the bouncing red‑and‑white checkered ball with modern
 ## ⚙️ Settings
 
 Open the settings dialog by right-clicking the `.scr` and choosing **Configure**,
-or via the helper `BoingBallSaver.cmd` → *Einstellungen*:
+or via the helper `BoingBallSaver.cmd` → *Settings*:
 
 ![BoingBallSaver settings dialog](docs/settings-dialog.png)
 
